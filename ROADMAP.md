@@ -57,7 +57,6 @@ each output plays a touch faster or slower to stay on it.
 | Bluetooth pairing from the web UI | S | List and forget paired phones, and pair Bluetooth speakers for `pulse` outputs. |
 | Spotify Connect metadata | S | Part of "Now playing": the track librespot is playing, and Spotify's volume. |
 | Metrics | S | Prometheus metrics: packets, drops, underruns and latency per adapter. |
-| Config import and export | S | Back up and restore servers, clients and routes as one file. |
 
 Not planned for now: a plugin interface for third-party adapters (the
 internals that synchronisation and now playing touch are still moving), a
@@ -72,5 +71,3 @@ Small, self-contained tasks for a first contribution:
 - Add a `--data-dir` flag that overrides `server.data_dir`.
 - Add a Prometheus `/metrics` endpoint, starting with the dropped-audio
   counters the router already keeps per subscriber.
-- Add config export: `GET /api/config` returning servers, clients and
-  routes as one file.
