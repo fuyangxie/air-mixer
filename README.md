@@ -221,7 +221,10 @@ defaults.
 Servers, clients and routes are stored in SQLite under `data_dir` and are
 managed through the UI or the API. They can also be declared in the
 config file's `setup` section, which is applied on every start; that is
-how the Helm chart configures each room.
+how the Helm chart configures each room. `GET /api/config/export` and
+`POST /api/config/import` back up or restore all of them as one JSON
+document; see [Configuration import and
+export](docs/API.md#configuration-import-and-export).
 
 ## Command line
 

@@ -342,11 +342,13 @@ func (f *factory) Client(c *db.Client) (protocols.Client, error) {
 
 // InvalidError reports a request that cannot be carried out as given. Code
 // and Params, when set, name the message in the i18n error catalog, so
-// clients can show it in their reader's language.
+// clients can show it in their reader's language. Details, when set, lists
+// the individual errors found in a batch request such as a config import.
 type InvalidError struct {
-	Reason string
-	Code   string
-	Params map[string]any
+	Reason  string
+	Code    string
+	Params  map[string]any
+	Details []ConfigRecordError
 }
 
 func (e *InvalidError) Error() string { return e.Reason }

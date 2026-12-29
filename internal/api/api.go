@@ -131,6 +131,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /api/matinee/players", a.matineePlayers)
 
 	mux.HandleFunc("GET /api/protocols", a.listProtocols)
+	mux.HandleFunc("GET /api/config/export", a.exportConfig)
+	mux.HandleFunc("POST /api/config/import", a.importConfig)
 	a.registerAuth(mux)
 	mux.HandleFunc("GET /api/status", a.status)
 	mux.HandleFunc("GET /api/events", a.events)
@@ -191,9 +193,10 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 
 type errorResponse struct {
-	Error  string         `json:"error"`
-	Code   string         `json:"code,omitempty"`
-	Params map[string]any `json:"params,omitempty"`
+	Error  string                      `json:"error"`
+	Code   string                      `json:"code,omitempty"`
+	Params map[string]any              `json:"params,omitempty"`
+	Errors []service.ConfigRecordError `json:"errors,omitempty"`
 }
 
 // writeError sends an English message that has no code in the catalog.
@@ -212,7 +215,7 @@ func (a *API) fail(w http.ResponseWriter, r *http.Request, err error) {
 	var invalid *service.InvalidError
 	switch {
 	case errors.As(err, &invalid):
-		writeJSON(w, http.StatusBadRequest, errorResponse{Error: invalid.Reason, Code: invalid.Code, Params: invalid.Params})
+		writeJSON(w, http.StatusBadRequest, errorResponse{Error: invalid.Reason, Code: invalid.Code, Params: invalid.Params, Errors: invalid.Details})
 	case errors.Is(err, service.ErrNotFound):
 		writeCode(w, http.StatusNotFound, "not_found", nil)
 	case errors.Is(err, service.ErrConflict):

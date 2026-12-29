@@ -461,6 +461,69 @@ Playback (below) adds **transient** routes while it plays. They carry
 `"transient": true` and a `duck` level, are not saved, disappear when the
 playback ends, and cannot be updated through `/api/routes`.
 
+## Configuration import and export
+
+`GET /api/config/export` returns the stored servers, clients and routes as
+one JSON document, for backup, moving to another machine, or keeping the
+setup in git:
+
+```json
+{
+  "version": 1,
+  "servers": [{"id": "server-1", "name": "Living room", "protocol": "airplay", "...": "..."}],
+  "clients": [{"id": "client-1", "name": "Kitchen", "protocol": "airplay", "...": "...", "paired": true}],
+  "routes": [{"id": "route-1", "name": "Party", "source_name": "Living room", "dest_names": ["Kitchen"], "...": "..."}]
+}
+```
+
+Servers, clients and routes carry the same fields as in their list
+endpoints, including `created_at` and `updated_at`. Pairing keys are
+secrets and are never exported; `paired` only says whether a speaker has
+keys, so a speaker imported into a fresh database needs pairing again.
+
+`POST /api/config/import` takes such a document and upserts its records by
+ID. With `?replace=true`, stored servers, clients and routes whose IDs are
+not in the document are deleted; otherwise records not in the document are
+left alone. `version` must be `1`. Existing records keep their
+`created_at` and pairing keys and get a new `updated_at`; other fields,
+including a client's `volume` and `sleep_at`, are taken from the document.
+
+```sh
+curl -s http://localhost:9001/api/config/export > air-mixer.json
+curl -X POST 'http://localhost:9001/api/config/import?replace=true' \
+  -H 'Content-Type: application/json' --data-binary @air-mixer.json
+```
+
+The document is validated as a whole before anything is stored or
+started: every record is checked with the same rules as the create
+endpoints, IDs must be unique across servers, clients and routes, and
+every route's `source_name` and `dest_names` must name a server and
+clients in the final configuration. Routes refer to devices by name, so
+when a document renames a server or client that an existing route uses,
+update that route in the same document. If anything is invalid the
+endpoint answers 400 and changes nothing. `error` summarises the
+problems and `errors` lists them per record:
+
+```json
+{
+  "error": "invalid config: servers[0] (s1): name is required; routes[0] (r1): destination \"Kitchen\" is not a client",
+  "errors": [
+    {"kind": "server", "index": 0, "id": "s1", "error": "name is required", "code": "name_required"},
+    {"kind": "route", "index": 0, "id": "r1", "error": "destination \"Kitchen\" is not a client"}
+  ]
+}
+```
+
+A successful import answers 200 with the number of records it carried:
+
+```json
+{"servers": 2, "clients": 3, "routes": 2}
+```
+
+Enabled adapters and routes are started, changed ones restarted, and ones
+removed by `replace` stopped. Scenes, settings and sign-in tokens are not
+part of the document and are left alone.
+
 ## Playback
 
 Plays audio from a URL on any set of outputs: announcements,

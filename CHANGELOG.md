@@ -10,6 +10,13 @@ generated from its pull requests.
 
 ### Added
 
+- Configuration export and import. `GET /api/config/export` returns every
+  server, client and route as one versioned JSON document, and `POST
+  /api/config/import` loads it back, by ID or with `?replace=true` to
+  match it exactly. The document is checked as a whole first, so one bad
+  record changes nothing. Pairing keys stay on the server, so a speaker
+  imported into a new database needs pairing again.
+
 - Pairing with a code for AirPlay 2 speakers. An Apple TV refuses a
   sender it hasn't been paired with, whatever its "Allow Access" setting.
   Such a speaker now shows a "Pair" button: the TV displays a four-digit
